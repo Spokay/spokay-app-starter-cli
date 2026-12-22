@@ -51,6 +51,8 @@ const resourceServerTemplate = {
     'src/main/resources/application.properties',
     'src/main/resources/application-dev.properties',
     '.github/workflows/ci.yml',
+    // production image: Java version for both stages, server port for EXPOSE
+    'Dockerfile',
   ],
 
   // Java sources carry `package __BASE_PACKAGE__;` and live under a directory of that

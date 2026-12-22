@@ -38,12 +38,21 @@ client id and the two URLs **once**, then writes them into both projects:
 my-project/
 ├── frontend/     Angular SPA
 ├── backend/      Spring Boot resource server
+├── .github/workflows/release.yml   images for both parts on a vX.Y.Z tag (GitHub only)
 └── README.md     how to run both
 ```
 
 The frontend's `secureRoutes` and the backend's `cors.allowed-origins` and `server.port` are
 derived from the same answers, so the pair works on first run instead of after a round of
 manual reconciliation.
+
+### Images and deployment
+
+Both templates ship a production `Dockerfile` and a `release.yml` workflow that pushes the
+image to the private registry `registry.spokayhub.top` when a `vX.Y.Z` tag is pushed (repository
+secrets `REGISTRY_USERNAME` and `REGISTRY_PASSWORD`). A fullstack project gets a single
+workflow at its root, building `<repo>-frontend` and `<repo>-backend`. Deployment is GitOps,
+from the cluster repository.
 
 ### Running unattended
 

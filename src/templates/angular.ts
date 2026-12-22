@@ -63,6 +63,8 @@ const angularTemplate = {
     'README.md',
     'public/assets/app-config.json',
     'src/proxy.conf.json',
+    // production image: Node version and package manager are baked into the build stage
+    'Dockerfile',
     answers.vcsHost === 'gitlab' ? '.gitlab-ci.yml' : '.github/workflows/ci.yml',
   ],
 

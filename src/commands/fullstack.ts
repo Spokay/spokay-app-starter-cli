@@ -8,6 +8,7 @@ import { sharedQuestions } from '../prompts/shared.js';
 import { ensureTarget, generate, resolveNames } from '../generator.js';
 import { getTemplate } from '../templates/registry.js';
 import { initializeGit } from '../scaffold/git-initializer.js';
+import { writeFullstackReleaseWorkflow } from '../template/release-workflow.js';
 import { presetsFrom } from './create.js';
 import { printHeader, printError } from '../ui/messages.js';
 import { isValidDisplayName } from '../validators/validators.js';
@@ -59,6 +60,14 @@ async function createFullstack(
     console.log(chalk.white(`  cd ${packageName}/backend && ./mvnw spring-boot:run`));
     const run = { npm: 'npm run', pnpm: 'pnpm', yarn: 'yarn' }[answers.packageManager];
     console.log(chalk.white(`  cd ${packageName}/frontend && ${run} start`));
+    if (answers.vcsHost === 'github') {
+      console.log(chalk.cyan.bold('\nRelease:'));
+      console.log(
+        chalk.white(
+          '  git tag v1.0.0 && git push origin v1.0.0   # images on registry.spokayhub.top',
+        ),
+      );
+    }
     console.log('');
   } catch (error) {
     printError(error instanceof Error ? error.message : String(error));
@@ -97,6 +106,7 @@ async function generateFullstack(
     { templateUrl: options.resourceServerUrl },
   );
 
+  if (answers.vcsHost === 'github') writeFullstackReleaseWorkflow(root);
   writeRootReadme(root, answers.displayName, answers);
   return root;
 }

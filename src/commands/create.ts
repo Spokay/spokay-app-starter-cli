@@ -108,6 +108,12 @@ function printNextSteps(
   } else {
     console.log(chalk.white('  ./mvnw spring-boot:run'));
   }
+  if (template.id === 'resource-server' || answers.vcsHost === 'github') {
+    console.log(chalk.cyan.bold('\nRelease:'));
+    console.log(
+      chalk.white('  git tag v1.0.0 && git push origin v1.0.0   # image on registry.spokayhub.top'),
+    );
+  }
   console.log(chalk.cyan.bold('\nConfiguration:'));
   console.log(chalk.white(`  - OIDC: ${answers.oidcAuthority}`));
   console.log(chalk.white(`  - Client: ${answers.oidcClientId}`));

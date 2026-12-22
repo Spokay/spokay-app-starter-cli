@@ -20,6 +20,7 @@ import { cloneTemplate } from '../dist/template/cloner.js';
 import { replaceTokens, renamePaths, extractRealm } from '../dist/template/token-replacer.js';
 import { handleCIFiles } from '../dist/template/ci-configurator.js';
 import { generateAppConfig } from '../dist/config/app-config-generator.js';
+import { writeFullstackReleaseWorkflow } from '../dist/template/release-workflow.js';
 
 const __dirname = import.meta.dirname;
 
@@ -206,6 +207,36 @@ try {
   console.log('✅ Test 7 passed: .gitignore is valid');
 } catch (error) {
   console.error('❌ Test 7 failed:', messageOf(error));
+  process.exit(1);
+}
+
+// Test 8: Fullstack release workflow lands at the root and replaces the per-part ones
+try {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'release-workflow-'));
+  for (const part of ['frontend', 'backend']) {
+    fs.mkdirSync(path.join(root, part, '.github/workflows'), { recursive: true });
+    fs.writeFileSync(path.join(root, part, '.github/workflows/release.yml'), 'name: Release\n');
+  }
+
+  writeFullstackReleaseWorkflow(root);
+
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8');
+  assert(workflow.includes('part: [frontend, backend]'), 'Should build both parts');
+  assert(
+    workflow.includes('${{ env.REGISTRY }}/${{ github.event.repository.name }}-${{ matrix.part }}'),
+    'Should keep GitHub expressions verbatim',
+  );
+  for (const part of ['frontend', 'backend']) {
+    assert(
+      !fs.existsSync(path.join(root, part, '.github/workflows/release.yml')),
+      `Should remove ${part}/.github/workflows/release.yml`,
+    );
+  }
+  fs.rmSync(root, { recursive: true, force: true });
+
+  console.log('✅ Test 8 passed: Fullstack release workflow is written at the root');
+} catch (error) {
+  console.error('❌ Test 8 failed:', messageOf(error));
   process.exit(1);
 }
 
